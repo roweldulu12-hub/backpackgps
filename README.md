@@ -49,18 +49,20 @@ npm run dev -- --host 0.0.0.0
 
 Open the Vite URL shown in the terminal. The map uses OpenStreetMap tiles and needs an internet connection. Set `VITE_API_BASE_URL` in `frontend/.env` if the API is hosted somewhere other than `http://localhost:8001`.
 
+The dashboard asks for `DASHBOARD_API_TOKEN` before it loads location history. The token is sent only to the API and kept in the current browser session.
+
 ## Configure the ESP32
 
 Open `esp32/smartbackpack/smartbackpack.ino` in Arduino IDE. Copy `esp32/smartbackpack/secrets.h.example` to `secrets.h` in the same folder, fill in your Wi-Fi details and API URL, then install the **TinyGPSPlus** library and select an ESP32 board. Keep `secrets.h` private; it is excluded by `.gitignore`.
 
 - `WIFI_SSID` and `WIFI_PASSWORD`
-- `API_URL` to the computer's LAN IP (for example `http://192.168.1.20:8001/api/locations`); do not use `localhost` on the ESP32
+- `API_URL` to the API host (for local Wi-Fi testing, use the computer's LAN IP; for Vercel, use its HTTPS API URL)
 - `DEVICE_API_TOKEN` in `secrets.h` to the same token configured in `backend/.env`
 - `GPS_RX_PIN` / `GPS_TX_PIN` to match the board wiring
 
 The ESP32 sends GPS fixes to FastAPI; FastAPI writes them to Supabase using the private key in `backend/.env`. The website reads the locations from FastAPI and updates its map every 10 seconds. Do not put the Supabase service-role/secret key in the sketch or frontend.
 
-For the website to reach the API from another device on your Wi-Fi, set `VITE_API_BASE_URL` in `frontend/.env` to the same computer LAN address used in `API_URL`, for example `http://192.168.1.20:8001`. Keep `FRONTEND_ORIGINS` in `backend/.env` set to the website's origin (the Vite address shown when the frontend starts).
+For the website to reach the API from another device on your Wi-Fi, set `VITE_API_BASE_URL` in `frontend/.env` to the same computer LAN address used in `API_URL`. Keep `FRONTEND_ORIGINS` in `backend/.env` set to the website's origin.
 
 Wire NEO-6M TX to the ESP32 GPS RX pin, NEO-6M RX to ESP32 GPS TX (optional for receiving-only use), and connect ground. Check the GPS module's power and logic-level requirements for your exact board.
 
@@ -79,10 +81,10 @@ The dashboard asks for `DASHBOARD_API_TOKEN` before showing location history. Th
 
 ## API
 
-- `POST /api/locations` â€” submit a fix with `X-Device-Token` header.
-- `GET /api/locations?limit=100` â€” retrieve recent fixes.
-- `GET /api/locations/latest` â€” retrieve the newest fix, or `null` if none exists.
-- `GET /health` â€” API health check.
+- `POST /api/locations` — submit a fix with `X-Device-Token` header.
+- `GET /api/locations?limit=100` — retrieve recent fixes.
+- `GET /api/locations/latest` — retrieve the newest fix, or `null` if none exists.
+- `GET /health` — API health check.
 
 Example request body:
 
@@ -97,4 +99,3 @@ Example request body:
 ```
 
 Keep the API token private. This starter is intended for a trusted local network; before exposing it to the public internet, add user authentication/authorization for dashboard reads and use HTTPS.
-
