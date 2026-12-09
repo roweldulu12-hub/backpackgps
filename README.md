@@ -62,6 +62,8 @@ Open `esp32/smartbackpack/smartbackpack.ino` in Arduino IDE. Copy `esp32/smartba
 
 The ESP32 sends GPS fixes to FastAPI; FastAPI writes them to Supabase using the private key in `backend/.env`. The website reads the locations from FastAPI and updates its map every 10 seconds. Do not put the Supabase service-role/secret key in the sketch or frontend.
 
+For Vercel HTTPS, the firmware synchronizes its clock with NTP and validates the server using the ESP32 Arduino core's built-in CA bundle.
+
 For the website to reach the API from another device on your Wi-Fi, set `VITE_API_BASE_URL` in `frontend/.env` to the same computer LAN address used in `API_URL`. Keep `FRONTEND_ORIGINS` in `backend/.env` set to the website's origin.
 
 Wire NEO-6M TX to the ESP32 GPS RX pin, NEO-6M RX to ESP32 GPS TX (optional for receiving-only use), and connect ground. Check the GPS module's power and logic-level requirements for your exact board.

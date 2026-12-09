@@ -1,6 +1,7 @@
 #include <TinyGPSPlus.h>
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include <time.h>
 #include "secrets.h"  // Local-only credentials; see secrets.h.example.
 
 const char *DEVICE_ID = "smartbackpack-01";
@@ -44,6 +45,13 @@ void connectToWiFi() {
   if (WiFi.status() == WL_CONNECTED) {
     Serial.print("Wi-Fi connected. ESP32 IP: ");
     Serial.println(WiFi.localIP());
+    configTime(0, 0, "pool.ntp.org", "time.google.com");
+    struct tm timeInfo;
+    if (getLocalTime(&timeInfo, 10000)) {
+      Serial.println("Clock synchronized for HTTPS.");
+    } else {
+      Serial.println("Clock sync failed; HTTPS certificate checks may fail.");
+    }
   } else {
     Serial.println("Wi-Fi connection failed; will retry.");
   }
@@ -56,6 +64,7 @@ void sendLocation() {
   }
 
   HTTPClient http;
+  http.useBuiltinCACertBundle();
   if (!http.begin(API_URL)) {
     Serial.println("Could not start HTTP request. Check API_URL.");
     return;
