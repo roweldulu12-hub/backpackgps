@@ -4,6 +4,7 @@ create table if not exists public.locations (
     latitude double precision not null check (latitude >= -90 and latitude <= 90),
     longitude double precision not null check (longitude >= -180 and longitude <= 180),
     observed_at timestamptz not null,
+    gps_observation_time timestamptz,
     received_at timestamptz not null default now(),
     satellites integer check (satellites >= 0 and satellites <= 99)
 );
@@ -13,6 +14,8 @@ alter table public.locations
     add column if not exists observed_at timestamptz not null default now();
 alter table public.locations
     add column if not exists received_at timestamptz not null default now();
+alter table public.locations
+    add column if not exists gps_observation_time timestamptz;
 alter table public.locations
     add column if not exists satellites integer check (satellites >= 0 and satellites <= 99);
 

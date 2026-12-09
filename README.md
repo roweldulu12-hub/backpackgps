@@ -68,9 +68,14 @@ Wire NEO-6M TX to the ESP32 GPS RX pin, NEO-6M RX to ESP32 GPS TX (optional for 
 
 The sample firmware sends a fix about every 15 seconds. The API is configured for Wi-Fi. A cellular data connection requires a separate compatible modem/module and modem-specific firmware; the NEO-6M itself only provides GPS positioning.
 
+## Live links
+
+- Dashboard: https://backpackgps-dashboard.vercel.app
+- API: https://backpackgps-api.vercel.app
+
 ## Deploy to Vercel
 
-Use two Vercel projects connected to this GitHub repository:
+Use two Vercel projects: one for the API and one for the dashboard. The current deployments are direct uploads; connect the Vercel GitHub app to this repository to enable automatic deployments after future pushes.
 
 1. Create the API project with the root directory set to `backend`. FastAPI is detected from `app.py` and `requirements.txt`.
 2. Add the backend variables from `backend/.env` to the API project's Production environment. Keep both API tokens and the Supabase secret key private. Set `FRONTEND_ORIGINS` to the deployed dashboard URL.
@@ -81,9 +86,9 @@ The dashboard asks for `DASHBOARD_API_TOKEN` before showing location history. Th
 
 ## API
 
-- `POST /api/locations` — submit a fix with `X-Device-Token` header.
-- `GET /api/locations?limit=100` — retrieve recent fixes.
-- `GET /api/locations/latest` — retrieve the newest fix, or `null` if none exists.
+- `POST /api/locations` - submit a fix with the `X-Device-Token` header.
+- `GET /api/locations?limit=100` - retrieve recent fixes with the `X-Dashboard-Token` header.
+- `GET /api/locations/latest` - retrieve the newest fix with the `X-Dashboard-Token` header, or `null` if none exists.
 - `GET /health` — API health check.
 
 Example request body:
@@ -98,4 +103,4 @@ Example request body:
 }
 ```
 
-Keep the API token private. This starter is intended for a trusted local network; before exposing it to the public internet, add user authentication/authorization for dashboard reads and use HTTPS.
+Keep both API tokens and the Supabase server key private. Dashboard reads require `X-Dashboard-Token`; GPS uploads require `X-Device-Token`. Use HTTPS for remote connections.

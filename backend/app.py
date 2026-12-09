@@ -169,11 +169,14 @@ def create_location(
     db: Client = Depends(get_supabase),
 ) -> LocationOut:
     now = datetime.now(timezone.utc)
+    observed_at = as_utc(location.observed_at or now).isoformat()
     row = {
         "device_id": location.device_id,
         "latitude": location.latitude,
         "longitude": location.longitude,
-        "observed_at": as_utc(location.observed_at or now).isoformat(),
+        "observed_at": observed_at,
+        # Keep older deployments that still require this legacy column working.
+        "gps_observation_time": observed_at,
         "received_at": now.isoformat(),
         "satellites": location.satellites,
     }
